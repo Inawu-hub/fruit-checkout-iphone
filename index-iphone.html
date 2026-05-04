@@ -3,74 +3,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>AI 水果結帳機 - iPhone版</title>
+    <title>AI 水果結帳機 - iPhone 修復版</title>
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0/dist/tf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
     <style>
         :root { --primary-color: #2c3e50; --success-color: #27ae60; --error-color: #e74c3c; --bg-color: #f8f9fa; --btn-color: #007AFF; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-color); margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; color: #333; padding-bottom: env(safe-area-inset-bottom); }
-        
-        h1 { margin-top: 10px; font-size: 1.2rem; color: var(--primary-color); }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg-color); margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding-bottom: env(safe-area-inset-bottom); }
+        h1 { margin-top: 10px; font-size: 1.2rem; }
         #status { font-size: 0.75rem; margin-bottom: 8px; padding: 4px 12px; background: #fff; border-radius: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        
-        .main-content { display: flex; flex-direction: column; gap: 10px; width: 92%; max-width: 400px; }
-        
-        #webcam-container { border-radius: 12px; overflow: hidden; background: #000; width: 100%; aspect-ratio: 1/1; box-shadow: 0 4px 15px rgba(0,0,0,0.15); position: relative; }
+        .main-content { width: 92%; max-width: 400px; }
+        #webcam-container { border-radius: 12px; overflow: hidden; background: #000; width: 100%; aspect-ratio: 1/1; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
         #webcam-container canvas { width: 100% !important; height: auto !important; }
-
-        .control-panel { background: white; padding: 12px; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); text-align: center; }
-        
-        .detect-box { margin-bottom: 12px; padding: 8px; background: #f1f3f5; border-radius: 10px; }
-        .detect-label { font-size: 1.1rem; font-weight: 700; color: var(--btn-color); margin-top: 2px; }
-        
+        .control-panel { background: white; padding: 12px; border-radius: 16px; margin-top: 10px; text-align: center; }
+        .detect-label { font-size: 1.1rem; font-weight: 700; color: var(--btn-color); margin: 5px 0; }
         #add-button { 
-            width: 100%; padding: 16px; font-size: 1.1rem; font-weight: 600; color: white; 
+            width: 100%; padding: 16px; font-size: 1.2rem; font-weight: 600; color: white; 
             background-color: var(--btn-color); border: none; border-radius: 12px; 
-            transition: opacity 0.2s; cursor: pointer; display: none;
-            -webkit-tap-highlight-color: transparent;
+            display: none; -webkit-tap-highlight-color: transparent;
         }
         #add-button:active { opacity: 0.7; }
-        #add-button:disabled { background-color: #d1d1d6; display: block; }
-
         .summary-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 8px; border-top: 1px solid #eee; }
         .total-amount { color: var(--error-color); font-size: 1.6rem; font-weight: 700; }
-
-        #shopping-list { margin-top: 10px; padding: 12px; background: #fff; border-radius: 16px; border: 1px solid #eee; width: 92%; max-width: 400px; box-sizing: border-box; }
-        #items { list-style: none; padding: 0; margin: 0; max-height: 120px; overflow-y: auto; }
-        #items li { padding: 8px 0; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; font-size: 0.95rem; }
+        #shopping-list { margin-top: 10px; padding: 12px; background: #fff; border-radius: 16px; width: 92%; max-width: 400px; box-sizing: border-box; }
+        #items { list-style: none; padding: 0; margin: 0; max-height: 150px; overflow-y: auto; }
+        #items li { padding: 8px 0; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; }
     </style>
 </head>
 <body>
 
-    <h1>🍎 水果結帳機</h1>
-    <div id="status">⏳ 初始化 AI 模型...</div>
+    <h1>🍎 AI 水果結帳機</h1>
+    <div id="status">⏳ 初始化中...</div>
 
     <div class="main-content">
         <div id="webcam-container"></div>
-        
         <div class="control-panel">
-            <div class="detect-box">
-                <div style="font-size: 0.8rem; color: #666;">🔍 辨識中：</div>
-                <div id="label-name" class="detect-label">等待畫面...</div>
-            </div>
-            
-            <button id="add-button" onclick="addToCart()">🛒 確認加入</button>
-
+            <div style="font-size: 0.8rem; color: #666;">🔍 辨識結果：</div>
+            <div id="label-name" class="detect-label">等待畫面...</div>
+            <button id="add-button" onclick="addToCart()">🛒 確認加入購物車</button>
             <div class="summary-row">
-                <div style="font-weight: 600; font-size: 0.9rem;">💰 總額：</div>
+                <div style="font-weight: 600;">💰 總額：</div>
                 <div class="total-amount">$<span id="total-price">0</span></div>
             </div>
         </div>
     </div>
 
     <div id="shopping-list">
-        <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 5px;">📋 結帳明細：</div>
+        <strong>📋 結帳明細：</strong>
         <ul id="items"></ul>
     </div>
 
 <script type="text/javascript">
     const URL = "https://teachablemachine.withgoogle.com/models/N8aP4p6CD/"; 
 
+    // 確保這裡的 Key (例如 "red apple") 與 Teachable Machine 的 Label 完全對應
     const fruitData = {
         "red apple": { name: "蘋果", price: 50 },
         "green apple": { name: "青蘋果", price: 60 },
@@ -82,10 +67,8 @@
 
     let model, webcam, maxPredictions;
     let totalPrice = 0;
-    let currentDetected = ""; 
+    let currentDetectedKey = ""; // 儲存原始 Label
     let predictionHistory = []; 
-    const frameRate = 10; 
-    const maxHistoryLength = 30; // 約3秒資料
 
     function speak(text) {
         if ('speechSynthesis' in window) {
@@ -101,20 +84,14 @@
         try {
             model = await tmImage.load(URL + "model.json", URL + "metadata.json");
             maxPredictions = model.getTotalClasses();
-
-            // iPhone 優化：關閉翻轉，使用後鏡頭
             webcam = new tmImage.Webcam(400, 400, false);
             await webcam.setup({ facingMode: "environment" }); 
             document.getElementById("webcam-container").appendChild(webcam.canvas);
-            
-            // iPhone 必須在互動後才能 play，但透過 init 直接啟動通常可行
             await webcam.play();
             window.requestAnimationFrame(loop);
-
             statusDiv.innerText = "✅ 系統就緒";
-            statusDiv.style.color = "#27ae60";
         } catch (e) {
-            statusDiv.innerText = "❌ 鏡頭啟動失敗，請確認權限";
+            statusDiv.innerText = "❌ 啟動失敗";
         }
     }
 
@@ -127,61 +104,63 @@
     async function predict() {
         const prediction = await model.predict(webcam.canvas);
         predictionHistory.push(prediction);
-        if (predictionHistory.length > maxHistoryLength) {
-            predictionHistory.shift();
-        }
+        if (predictionHistory.length > 30) predictionHistory.shift();
 
-        let averageScores = {};
-        for (let i = 0; i < maxPredictions; i++) {
-            averageScores[prediction[i].className] = 0;
-        }
-
+        let scores = {};
         predictionHistory.forEach(p => {
             for (let i = 0; i < maxPredictions; i++) {
-                averageScores[p[i].className] += p[i].probability;
+                scores[p[i].className] = (scores[p[i].className] || 0) + p[i].probability;
             }
         });
 
-        let highestAvgProb = 0;
+        let maxScore = 0;
         let bestLabel = "";
-        for (let className in averageScores) {
-            let avg = averageScores[className] / predictionHistory.length;
-            if (avg > highestAvgProb) {
-                highestAvgProb = avg;
-                bestLabel = className;
+        for (let label in scores) {
+            let avg = scores[label] / predictionHistory.length;
+            if (avg > maxScore) {
+                maxScore = avg;
+                bestLabel = label;
             }
         }
 
-        const label = bestLabel.toLowerCase();
+        const labelKey = bestLabel.toLowerCase();
         const btn = document.getElementById("add-button");
+        const nameDisplay = document.getElementById("label-name");
 
-        if (highestAvgProb > 0.85 && label !== "nothing") {
-            currentDetected = label;
-            document.getElementById("label-name").innerText = `${label} (${(highestAvgProb * 100).toFixed(0)}%)`;
+        if (maxScore > 0.85 && labelKey !== "nothing") {
+            currentDetectedKey = labelKey;
+            // 顯示中文名稱（若有定義）
+            const displayName = fruitData[labelKey] ? fruitData[labelKey].name : labelKey;
+            nameDisplay.innerText = `${displayName} (${(maxScore * 100).toFixed(0)}%)`;
             btn.style.display = "block";
-            btn.disabled = false;
         } else {
-            currentDetected = "";
-            document.getElementById("label-name").innerText = "掃描中...";
-            btn.disabled = true;
+            currentDetectedKey = "";
+            nameDisplay.innerText = "掃描中...";
+            btn.style.display = "none";
         }
     }
 
+    // 修復後的加入購物車函數
     function addToCart() {
-        if (currentDetected && fruitData[currentDetected]) {
-            const item = fruitData[currentDetected];
+        if (currentDetectedKey && fruitData[currentDetectedKey]) {
+            const item = fruitData[currentDetectedKey];
             totalPrice += item.price;
+
+            // 更新總額
             document.getElementById("total-price").innerText = totalPrice;
 
+            // 新增明細
             const li = document.createElement("li");
             li.innerHTML = `<span>🛒 ${item.name}</span> <span>$${item.price}</span>`;
-            const itemList = document.getElementById("items");
-            itemList.insertBefore(li, itemList.firstChild);
+            document.getElementById("items").insertBefore(li, document.getElementById("items").firstChild);
 
-            speak(item.name + item.price + "元");
+            // 語音報價
+            speak(`${item.name}，${item.price}元`);
 
+            // 加入後暫時清空歷史以穩定畫面
             predictionHistory = []; 
-            document.getElementById("add-button").disabled = true;
+        } else {
+            alert("尚未辨識出有效水果，請重新對準");
         }
     }
 
